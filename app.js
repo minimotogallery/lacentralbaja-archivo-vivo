@@ -292,6 +292,7 @@ function artistCard(rawArtist, index) {
   const artist = localizeArtist(rawArtist);
   const article = document.createElement('article');
   article.className = 'artist-card';
+  if (rawArtist.id) { article.dataset.practice = rawArtist.id; article.id = 'p-' + rawArtist.id; }
   if (isMiniMoto(rawArtist)) article.classList.add('is-minimoto');
 
   const media = document.createElement('div');
@@ -461,6 +462,7 @@ function archiveEntry(rawPost) {
 
   const article = document.createElement('article');
   article.className = 'archive-entry';
+  if (rawPost.id) { article.dataset.document = rawPost.id; article.id = 'a-' + rawPost.id; }
   article.setAttribute('role', 'listitem');
   if (minimoto) article.classList.add('is-minimoto');
   if (polyvalent) article.classList.add('is-polyvalent');
@@ -485,7 +487,7 @@ function archiveEntry(rawPost) {
   } else if (rawPost.id) {
     const link = document.createElement('a');
     const query = new URLSearchParams({ id: String(rawPost.id), lang: LANG });
-    link.href = `/noticia.html?${query.toString()}`;
+    link.href = `https://lacentralbaja.com/noticia.html?${query.toString()}`;
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
     link.textContent = post.title || UI.unnamed;
@@ -560,6 +562,7 @@ function renderArchive() {
   }
 
   filtered.forEach(post => root.append(archiveEntry(post)));
+  root.dispatchEvent(new Event('lcb:listed'));
 }
 
 function setupSearch() {
@@ -617,8 +620,8 @@ async function init() {
   setupForm();
 
   const [artistsResult, postsResult] = await Promise.allSettled([
-    getJson('/api/artists'),
-    getJson('/api/board')
+    getJson('/api/artists?limit=200'),
+    getJson('/api/board?limit=200')
   ]);
 
   const artistsRaw = artistsResult.status === 'fulfilled'
@@ -648,6 +651,9 @@ async function init() {
   renderLatest(state.posts);
   renderFilters();
   renderArchive();
+  startCover(state.posts);
+  window.LCBDoble?.start(artists, state.posts);
+  if (/^#[ap]-/.test(location.hash)) requestAnimationFrame(()=>(document.getElementById(location.hash.slice(1)) || document.querySelector('#archivo')).scrollIntoView());
 }
 
 window.LCB_I18N = {
@@ -665,3 +671,355 @@ window.LCB_I18N = {
 };
 
 document.addEventListener('DOMContentLoaded', init);
+
+function connectTicker(){
+  const track=document.querySelector('.ticker-track');
+  if(!track)return;
+  const targets=['p-jMvqqFMmksZ0','a-GpfCCbNXhVJw','a-HsJEcCJWfBm0','p-hWzJePo2-guE','p-minimoto-pintura-aspersion-2026','p-mYQbi_A5uVdw'];
+  const names=['Joaquín Manchón','Cheril Linett','Perro Feo','Diego Lobenal','MiniMoto Gallery','La Carpa Base'];
+  const unit=document.createElement('div');
+  unit.className='signal';
+  track.querySelectorAll('span:not([aria-hidden])').forEach((label,i)=>{
+    const a=document.createElement('a');
+    a.href=i===4?MINIMOTO_URL:'#'+targets[i];
+    a.setAttribute('aria-label',label.textContent+' · '+names[i]);
+    const preview=document.createElement('b');
+    preview.textContent=names[i]+' ↗';
+    a.append(label,preview);
+    const sep=document.createElement('i');
+    sep.setAttribute('aria-hidden','true');
+    unit.append(a,sep);
+  });
+  track.replaceChildren(unit);
+  track.classList.add('wired');
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  function fit(){
+    const w=unit.getBoundingClientRect().width;
+    if(!w)return;
+    const count=reduced.matches?1:Math.ceil(track.parentElement.clientWidth/w)+1;
+    track.style.setProperty('--step',-w+'px');
+    track.style.setProperty('--period',w/44+'s');
+    while(track.children.length>count)track.lastChild.remove();
+    while(track.children.length<count){
+      const copy=unit.cloneNode(true);
+      copy.setAttribute('aria-hidden','true');
+      copy.querySelectorAll('a').forEach(a=>a.tabIndex=-1);
+      track.append(copy);
+    }
+  }
+  fit();
+  const resize=new ResizeObserver(fit);
+  resize.observe(unit);resize.observe(track.parentElement);
+  reduced.addEventListener('change',fit);
+  track.addEventListener('click',event=>{
+    const a=event.target.closest('a');
+    if(!a||!a.hash||event.metaKey||event.ctrlKey||event.shiftKey)return;
+    const id=a.hash.slice(1);
+    if(id.startsWith('a-')&&!document.getElementById(id)&&state.posts.length){
+      state.query='';state.tag='__all__';
+      document.querySelector('#archive-search').value='';
+      renderFilters();renderArchive();
+    }
+    const card=document.getElementById(id);
+    if(card){
+      card.tabIndex=-1;
+      card.focus({preventScroll:true});
+    }
+  });
+}
+document.addEventListener('DOMContentLoaded',connectTicker);
+
+/* Doble toma. Relaciones editoriales entre documentos públicos, sin duplicar imágenes. */
+(() => {
+ const ui=window.LCB_I18N;
+ const t=(es,en,zh)=>({es,en,zh})[ui.lang];
+ const label=t('Doble toma','Double exposure','双重曝光');
+ const [joaquin,juan,diego,menemen,carpa,re,aitana,perro,cheril,nuevos,ambient,baile,nave]=[
+ 'jMvqqFMmksZ0','ipzUOJ8kChmf','hWzJePo2-guE','HRoD0xCoLLMv','mYQbi_A5uVdw','kD5Qb8xgqV6G','DiLZkU2-ugUd','HsJEcCJWfBm0','GpfCCbNXhVJw','6vftZdr9yLus','6QlKHiT9-YdH','3BEOIxNUBqVw','_RwB1FUinunh'];
+ const pairs=[
+ [nave,ambient,t('Abrir la nave dos veces','Opening twice','两次开门'),
+ t('El 7 de diciembre de 2025 abrimos la nave con Ambientador.exe. Todavía estábamos construyéndola. Nueve meses después, bajo esas mismas cerchas, una traca dio paso a la voz de Ángela Brun. ¿En qué momento termina de hacerse una sala?',
+ 'On 7 December 2025 we opened the space with Ambientador.exe while we were still building it. Nine months later, beneath the same trusses, a string of firecrackers gave way to Ángela Brun’s voice. When is a venue finished?', '2025 年 12 月 7 日，场地尚在施工时，我们用 Ambientador.exe 首次开门。九个月后，在同一片屋架下，鞭炮声让位于 Ángela Brun 的歌声。一个空间何时才真正落成？')],
+ [ambient,aitana,t('Hacer sitio a una voz','Making room for a voice','为声音留出空间'),
+ t('Una cama para Juego de niños. Después, una figura que emerge de la escenografía de Aitana de Nit. En El Ángel Terrestre, Ángela Brun canta y, durante unos minutos, la sala parece tener el tamaño de su respiración.',
+ 'A bed for Juego de niños. Then a figure emerges from Aitana de Nit’s set. In El Ángel Terrestre, Ángela Brun sings and for a few minutes the room seems to be the size of her breath.', '先是为 Juego de niños 准备的床，随后一个人影从 Aitana de Nit 的布景中走出。在《El Ángel Terrestre》中，Ángela Brun 的歌声让整个空间仿佛随着她呼吸。')],
+ [juan,baile,t('¿Quién hace la marca?','Who makes the mark?','谁留下痕迹？'),
+ t('En MiniMoto, Juan Sánchez le encarga el gesto de pintar a un aspersor. En Baile de Espadas, el Sindicato de la Herida deja la carrocería de un Mégane en manos del público. Dos maneras de soltar la herramienta y seguir decidiendo dónde cae la marca.',
+ 'At MiniMoto, Juan Sánchez entrusts painting to a sprinkler. In Baile de Espadas, Sindicato de la Herida puts the body of a Mégane in the hands of the audience. Two ways to let go of a tool and still decide where the mark lands.', '在 MiniMoto，Juan Sánchez 让喷头作画。在《Baile de Espadas》中，Sindicato de la Herida 把一辆 Mégane 的车身交给观众。放开工具后，如何决定痕迹落在哪里？')],
+ [baile,diego,t('Piel de chapa','A skin of metal','金属皮肤'),
+ t('Una llave dibuja en la chapa. La aguja escribe en la piel. Al poner Baile de Espadas junto al trabajo de Diego Lobenal nos preguntamos quién se lleva el archivo a casa cuando acaba la acción.',
+ 'A key draws on metal. A needle writes on skin. Placing Baile de Espadas beside Diego Lobenal’s work raises a question: who takes the archive home when the action ends?', '钥匙在金属上画，针在皮肤上写。把《Baile de Espadas》与 Diego Lobenal 的作品并置，行动结束后，谁把档案带回家？')],
+ [perro,cheril,t('De mirar a ensayar','From viewing to rehearsal','从观看到排练'),
+ t('En Circuito Abierto, Perro Feo comparte trabajos para discutirlos con quienes han venido a verlos. El laboratorio de Cheril Linett propone trabajar con el cuerpo en grupo. ¿Qué pasa con una pregunta cuando hay que levantarse de la silla para responderla?',
+ 'Circuito Abierto invites people to discuss Perro Feo’s work. Cheril Linett’s workshop brings bodies together. What happens to a question when you have to leave your seat to answer it?', 'Circuito Abierto 邀请观众讨论 Perro Feo 的作品，Cheril Linett 的工作坊则让身体一起行动。当你得起身回答，问题会如何改变？')],
+ [nuevos,menemen,t('Llegar en colectivo','Arriving together','集体入驻'),
+ t('Menemen Estudio Colectivo se presenta como una «congregación». En septiembre llegó a la nave junto a La Carpa Base. ¿Cuánto espacio ocupa un colectivo cuando empieza a compartir sus herramientas?',
+ 'Menemen Estudio Colectivo calls itself a congregation. It arrived in September alongside La Carpa Base. How much space does a collective occupy once it shares its tools?', 'Menemen Estudio Colectivo 称自己为一个聚合体。九月，它与 La Carpa Base 一同入驻。当集体开始共享工具，它需要多少空间？')],
+ [carpa,nuevos,t('Compartir el taller','Sharing a studio','共享工作室'),
+ t('El anuncio de septiembre coloca dos nombres juntos en una página. La Carpa Base trabaja con algo que tarda bastante más: que las personas vuelvan a encontrarse una vez desmontada la actividad.',
+ 'September’s announcement places two names together on a page. La Carpa Base works on something that takes longer: bringing people together again once an activity is over.', '九月的公告把两个名字放在了一起。La Carpa Base 则在做一件更费时间的事：让人们在活动结束后再次相聚。')],
+ [re,nave,t('De Canara a San Pío X','Canara to San Pío X','从 Canara 到 San Pío X'),
+ t('Antes de compartir cartel compartimos días de trabajo. RE/UTOPÍA, impulsada por Nigredo en Canara, ha acompañado la construcción de La Central Baja desde el principio. En el archivo de la nave hay también una historia de Cehegín.',
+ 'Before sharing a bill, we shared working days. RE/UTOPÍA, initiated by Nigredo in Canara, has worked with La Central Baja since the beginning. Our archive holds a history of Cehegín too.', '在同台亮相前，我们已一起工作。由 Nigredo 在 Canara 发起的 RE/UTOPÍA 从一开始便与我们同行。厂房的档案里也有 Cehegín 的故事。')],
+ [nave,joaquin,t('Mirar hacia arriba','Looking up','抬头看'),
+ t('La cubierta sale en la foto porque alguien miró hacia arriba. Joaquín Manchón habla de la «monumentalidad accidental» de ciertas construcciones. Leída desde su pintura, esta foto de obra podría ser ya una composición.',
+ 'The roof is in the picture because someone looked up. Joaquín Manchón speaks of the “accidental monumentality” of buildings. Seen through his painting, a construction photograph becomes a composition.', '因为有人抬起头，屋架才进入照片。Joaquín Manchón 谈及建筑的「偶然纪念性」。从他的绘画看去，施工照也成了一幅构图。')]
+ ];
+ const num=v=>String(v).padStart(2,'0');
+ function start(artists,posts){
+   const el=document.querySelector('#doble');
+   if(!el)return;
+   const db=new Map();
+   for(const [list,isPost] of [[artists,false],[posts,true]]){
+     for(const raw of list){
+       if(!raw?.id||raw.approved===false||(raw.status&&raw.status!=='approved')||!/^\/(uploads|assets)\/[\w.-]+$/.test(raw.imageUrl))continue;
+       const item=isPost?ui.localizePost(raw):ui.localizeArtist(raw);
+       db.set(raw.id,{title:item.title||item.name,text:isPost?item.body:item.bio,img:item.imageUrl,isPost,href:isPost?'https://lacentralbaja.com/noticia.html?'+new URLSearchParams({id:item.id,lang:ui.lang}):/^https?:\/\//i.test(item.link)?item.link:''});
+     }
+   }
+   const editions=pairs.filter(([a,b])=>db.has(a)&&db.has(b));
+   if(!editions.length)return;
+   const half='<button class="dt-half" type="button"><img draggable="false" alt=""></button>';
+   el.innerHTML='<div class="dt-frame">'+half+half+'</div>'+
+   '<div class="dt-foot"><button class="dt-caption"><span class="dt-label"></span><strong aria-live="polite"></strong></button><button class="dt-next">'+t('Otra toma','Next pair','下一组')+'<i aria-hidden="true">＋</i></button></div>';
+   const dlg=document.createElement('dialog');
+   dlg.className='dt-reader';
+   dlg.setAttribute('aria-labelledby','dt-title');
+   dlg.innerHTML='<div class="dt-head"><span class="dt-label"></span><button autofocus>'+t('Cerrar','Close','关闭')+' ×</button></div>'+
+   '<div class="dt-body"><figure><img alt=""></figure><div class="dt-text"><h2 id="dt-title"></h2><p></p><button class="dt-other"><span>'+t('Al otro lado','Other half','另一边')+'</span><b></b></button><details><summary></summary><p></p></details><a class="dt-out" target="_blank" rel="noopener noreferrer"></a></div></div>';
+   document.body.append(dlg);
+   const get=s=>dlg.querySelector(s), frame=el.querySelector('.dt-frame'), halves=[...frame.querySelectorAll('button')];
+   const cover=el.closest('.imprenta'),copy=cover.querySelector('.hero-copy');
+   cover.classList.add('edition');
+   const locus=copy.querySelector('.site-locus');
+   locus.innerHTML='<a href="#doble">'+label+' ↘</a><span></span>';
+   const read=t('Leer el cruce','Read the pairing','阅读对照');
+   const foot=el.querySelector('.dt-foot');
+   foot.innerHTML='<button class="prev" aria-label="'+t('Pareja anterior','Previous pair','上一组')+'">←</button><div class="strip"></div><button class="dt-next" aria-label="'+t('Pareja siguiente','Next pair','下一组')+'">→</button>';
+   foot.querySelector('.prev').onclick=()=>paint(at-1);
+   editions.forEach((e,i)=>{
+    const dot=document.createElement('button');dot.setAttribute('aria-label',e[2]);dot.title=e[2];
+    dot.onclick=()=>paint(i);foot.querySelector('.strip').append(dot)
+   });
+   const seal=document.createElement('button');
+   seal.className='seal';
+   seal.type='button';
+   seal.title=t('Siguiente tema','Next theme','下一个主题');
+   seal.setAttribute('aria-label',seal.title);
+   seal.innerHTML='<img alt="" src="./assets/logo-central-baja.png">';
+   let turn=0;
+   seal.onclick=()=>{
+     seal.querySelector('img').style.transform='rotate('+(turn+=270)+'deg)';
+     paint(at+1);
+   };
+   frame.append(seal);
+   halves.forEach(b=>b.insertAdjacentHTML('beforeend','<small></small>'));
+   const caption=document.createElement('button');caption.className='read-cross';caption.textContent=read+' ↗';
+   copy.querySelector('.hero-links').prepend(caption);
+   let at=0,side=0;
+   const counter=()=>label+'  '+num(at+1)+' / '+num(editions.length);
+   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+   function paint(n){
+     at=(n+editions.length)%editions.length;
+     const e=editions[at];
+     locus.querySelector('span').textContent=num(at+1)+' / '+num(editions.length);
+     foot.querySelectorAll('.strip button').forEach((b,j)=>b.setAttribute('aria-current',String(j===at)));
+     copy.querySelector('h2').setAttribute('aria-live','polite');
+     copy.querySelector('h2').textContent=e[2];
+     copy.querySelector('.hero-intro').textContent=e[3];
+
+     halves.forEach((b,i)=>{
+       const item=db.get(e[i]);
+       b.querySelector('small').textContent=(i?'B':'A')+'   /   '+item.title.split(' · ')[0]+' ↗';
+       b.setAttribute('aria-label',t('Abrir: ','Open: ','查看：')+item.title);
+       b.style.setProperty('--lift',e[i]===ambient?'2.25':'1.12');
+       b.querySelectorAll('img').forEach(im=>{im.onerror=()=>{im.hidden=true};im.hidden=false;im.src=item.img});
+       if(!reduced.matches)b.animate([{transform:'translateY('+(i?-9:9)+'%)',opacity:.25},{transform:'none',opacity:1}],{duration:420,easing:'ease-out'});
+     });
+   }
+   function openPair(index,i){
+     if(index!==at)paint(index);
+     side=i;
+     const e=editions[at],item=db.get(e[i]);
+     get('.dt-label').textContent=counter();
+     get('h2').textContent=e[2];
+     get('p').textContent=e[3];
+     const img=get('img');
+     img.alt=item.title;img.src=item.img;
+     get('details').open=false;
+     get('summary').textContent=(item.isPost?t('Documento','Document','文档'):t('Práctica','Practice','实践'))+' · '+item.title;
+     get('details p').textContent=item.text||'';
+     get('.dt-other b').textContent=db.get(e[1-i]).title;
+     get('.dt-other').dataset.ink=String(1-i);
+     const link=get('.dt-out');
+     link.hidden=!item.href;
+     if(item.href)link.href=item.href;
+     link.textContent=item.isPost?t('Abrir publicación','Open post','打开文章'):t('Web del proyecto','Project website','项目网站');
+     if(!dlg.open)dlg.showModal();
+     dlg.scrollTop=0;
+   }
+   get('.dt-other').onclick=()=>openPair(at,1-side);
+   get('.dt-head button').onclick=()=>dlg.close();
+   dlg.onclick=e=>{if(e.target===dlg)dlg.close()};
+   caption.onclick=()=>openPair(at,0);
+   const next=el.querySelector('.dt-next');
+   next.hidden=editions.length===1;
+   next.onclick=()=>paint(at+1);
+   el.onkeydown=e=>{
+     if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();paint(at+(e.key==='ArrowRight'?1:-1))}
+   };
+   let origin,swiped=false;
+   frame.onpointerdown=e=>{
+     if(e.target.closest('.seal')||!e.isPrimary||e.button!==0)return;
+     swiped=false;origin=e.clientX;
+     e.target.closest('button')?.setPointerCapture(e.pointerId);
+   };
+   frame.onpointercancel=()=>{origin=null};
+   frame.onpointerup=e=>{
+     if(origin==null)return;
+     const dx=e.clientX-origin;origin=null;
+     if(Math.abs(dx)>44){swiped=true;paint(at+(dx<0?1:-1))}
+   };
+   halves.forEach((b,i)=>b.onclick=e=>{if(!swiped||!e.detail)openPair(at,i);swiped=false});
+   // Dimension and centre the two lenses on the outer ellipses of the original mark.
+   function bind(){
+     for(const card of document.querySelectorAll('[data-document],[data-practice]')){
+       if(card.querySelector('.dt-inline'))continue;
+       const id=card.dataset.document||card.dataset.practice;
+       const pos=card.dataset.document?card.children[2]:card.querySelector('.artist-copy');
+       if(!pos)continue;
+       editions.forEach((pair,j)=>{
+         const i=pair[0]===id?0:pair[1]===id?1:-1;
+         if(i<0)return;
+         const b=document.createElement('button');
+         b.type='button';b.className='dt-inline';
+         b.textContent=label+' · '+pair[2];
+         b.onclick=ev=>{ev.stopPropagation();openPair(j,i)};
+         pos.append(b);
+       });
+     }
+   }
+   paint(0);bind();
+   const panel=document.querySelector('#dt-window'),launch=document.querySelector('#dt-launch');
+   const openWindow=()=>{
+     if(panel.open)return;
+     stopLooking();panel.showModal();panel.scrollTop=0;
+   };
+   const intro=document.createElement('div');
+   intro.className='dt-intro';
+   intro.textContent=t('Doble Toma reúne dos fotos del archivo de La Central Baja y una pregunta. En cada cruce, una imagen cambia la forma de mirar la otra.','Double Exposure pairs two photos from La Central Baja’s archive with a question. Each image changes how we see the other.','双重曝光将中央低地档案中的两张照片与一个问题放在一起。每张照片都改变了我们观看另一张照片的方式。');
+   cover.before(intro);
+   const eyes=[...launch.querySelectorAll('.eye')];
+   function look(e){
+     for(const eye of eyes){
+       const r=eye.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;
+       const scale=4/Math.max(20,Math.hypot(x,y));
+       eye.style.setProperty('--look','translate('+x*scale+'px,'+y*scale+'px)');
+     }
+   }
+   function stopLooking(){
+     window.removeEventListener('pointermove',look);
+     eyes.forEach(eye=>eye.style.removeProperty('--look'));
+   }
+   launch.onpointerenter=e=>{
+     if(e.pointerType==='touch'||panel.open)return;
+     look(e);window.addEventListener('pointermove',look,{passive:true});
+   };
+   launch.hidden=false;
+   launch.onclick=openWindow;
+   panel.querySelector('.dt-toolbar button').onclick=()=>panel.close();
+   panel.onclick=e=>{
+     if(e.target===panel||e.target.closest('a[href="#ahora"]'))panel.close();
+   };
+   const deep=()=>['#cruces','#doble'].includes(location.hash);
+   panel.onclose=()=>{if(deep())history.replaceState(null,'',location.pathname+location.search)};
+   window.addEventListener('hashchange',()=>{if(deep())openWindow();else if(panel.open)panel.close()});
+   if(deep())openWindow();
+   document.querySelector('#archive-list')?.addEventListener('lcb:listed',bind);
+ }
+ window.LCBDoble={start};
+})();
+
+(()=>{
+if(!document.querySelector('.grid canvas,.stage canvas'))return;
+const c=document.querySelector('.stage canvas,.grid canvas'),ctx=c.getContext('2d'),quiet=matchMedia('(prefers-reduced-motion: reduce)');
+document.body.append(c);
+c.style.cssText='position:fixed;inset:0;width:100%;height:100%;z-index:90;pointer-events:none;transition:opacity .42s;opacity:0';
+function bolt(a,b,u,v,level=1){
+ const len=Math.hypot(u-a,v-b),points=[[a,b]];
+ function split(x,y,X,Y,d){
+  if(d<9){points.push([X,Y]);return}
+  const i=(x+X)/2+(Math.random()-.5)*d*.32,j=(y+Y)/2+(Math.random()-.5)*d*.32;
+  split(x,y,i,j,d/2);split(i,j,X,Y,d/2)
+ }
+ split(a,b,u,v,len);
+ ctx.beginPath();for(const p of points)ctx.lineTo(...p);
+ ctx.shadowColor='#36bbff';ctx.shadowBlur=12;ctx.lineWidth=level*4;ctx.strokeStyle='#299fff61';ctx.stroke();
+ ctx.strokeStyle='#dcffff';ctx.lineWidth=level*1.35;ctx.stroke();ctx.shadowBlur=0;
+ if(level===1&&points.length>6)for(let k of [.35,.58,.74]){
+ const [i,j]=points[Math.floor(points.length*k)];bolt(i,j,i+len*(Math.random()-.5)*.4,j+len*.18,.4)}
+}
+
+const selectors='h1:not(.cover-photo h1),h2,h3,.grid section a';
+let last=-Infinity,near=null;
+function strike(el,x){
+ if(!el||quiet.matches||document.hidden||document.querySelector('dialog[open]')||performance.now()-last<3200)return;
+ const r=el.getBoundingClientRect();
+ last=performance.now();
+ c.width=innerWidth;c.height=innerHeight;
+ const u=Math.min(r.right,Math.max(r.left,x??r.left+r.width*.68)),v=r.top>80?r.top+3:r.bottom-3;
+ const origin=document.querySelector('.grid section img,.transform img')?.getBoundingClientRect();
+ const use=origin&&origin.top>0&&origin.bottom<innerHeight&&el.matches('h1,.grid section a');
+ bolt(use?origin.left+origin.width/2:u+(u<innerWidth/2?1:-1)*145,use?origin.top+origin.height/2:v+(r.top>80?-135:135),u,v);
+ c.style.transition='none';c.style.opacity='.88';
+ setTimeout(()=>{c.style.transition='opacity .52s';c.style.opacity='0'},90);
+}
+function approach(e){
+ if(quiet.matches)return;
+ const item=[...document.querySelectorAll(selectors)].find(el=>{
+ const r=el.getBoundingClientRect();
+ return r.width&&e.clientX>r.left-24&&e.clientX<r.right+24&&e.clientY>r.top-28&&e.clientY<r.bottom+28
+ });
+ if(item&&near!==item)strike(item,e.clientX);
+ near=item;
+}
+document.addEventListener('pointermove',approach,{passive:true});
+document.addEventListener('pointerdown',approach,{passive:true});
+document.addEventListener('focusin',e=>strike(e.target.closest(selectors)));
+function schedule(){
+ setTimeout(()=>{
+ const items=[...document.querySelectorAll(selectors)].filter(el=>{const r=el.getBoundingClientRect();return r.width&&r.top>60&&r.bottom<innerHeight});
+ strike(items[Math.floor(Math.random()*items.length)]);
+ schedule()
+ },14000+Math.random()*19000)
+}
+schedule();
+})();
+
+function startCover(posts){
+ const order=['ipzUOJ8kChmf','kD5Qb8xgqV6G','HsJEcCJWfBm0','_RwB1FUinunh','6QlKHiT9-YdH'];
+ const images=posts.filter(p=>p.id && /^\/(uploads|assets)\/[\w.-]+$/.test(p.imageUrl));
+ const slides=[...new Set([...order.map(id=>images.find(p=>p.id===id)).filter(Boolean),...images])].slice(0,5);
+ const stage=document.querySelector('#inicio'),mark=stage.querySelector('.photo-next'),scene=stage.querySelector('.scene'),link=stage.querySelector('.reel a');
+ if(!mark||!slides.length)return;
+ let index=0,turn=0;
+ function step(dir){
+ index=(index+dir+slides.length)%slides.length;
+ const p=slides[index],title=localizePost(p).title;
+ if(dir){
+ turn+=dir*270;
+ mark.style.setProperty('--spin',dir);
+ mark.querySelector('img').style.transform='rotate('+turn+'deg)';
+ mark.classList.remove('pulse');void mark.offsetWidth;mark.classList.add('pulse');
+ }
+ scene.src=p.imageUrl;scene.alt=title;scene.dataset.pic=index;
+ link.textContent=title+' ↗';link.href='#a-'+p.id;
+ stage.querySelector('output').value=[index+1,slides.length].map(n=>String(n).padStart(2,'0')).join(' / ');
+ }
+ step(0);
+ mark.onclick=()=>step(1);
+ stage.querySelectorAll('.reel button').forEach((b,j)=>b.onclick=()=>step(j?1:-1));
+ let x,y;
+ scene.ontouchstart=e=>{x=e.touches[0].clientX;y=e.touches[0].clientY};
+ scene.ontouchend=e=>{const t=e.changedTouches[0],dx=t.clientX-x;if(Math.abs(dx)>Math.max(65,Math.abs(t.clientY-y)))step(-Math.sign(dx))};
+}

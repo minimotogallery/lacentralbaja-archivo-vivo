@@ -18,9 +18,10 @@
   <link rel="stylesheet" href="./archive-zoom.css" />
   <link rel="stylesheet" href="./brand-type.css" />
   <link rel="stylesheet" href="./i18n.css" />
-  <script src="./app.js" defer></script>
+  <script src="./app.js?v=2612b" defer></script>
   <script src="./archive-zoom.js" defer></script>
   <link rel="stylesheet" href="/central-ui.css" />
+  <link rel="stylesheet" href="/portada.css?v=2612b">
 </head>
 <body>
   <a class="skip-link" href="#main">Saltar al contenido</a>
@@ -45,26 +46,31 @@
   </header>
 
   <main id="main">
-    <section class="hero" id="inicio">
+    <section id="inicio" class="stage">
+ 
+ <canvas aria-hidden="true"></canvas><div class="cover-photo"><img class="scene" src="/uploads/1797956207038-_jRuOJAHfL.webp" alt="Pintura por aspersión · Juan Sánchez" fetchpriority="high"><h1><button type="button" class="photo-next" aria-label="La Central Baja · Siguiente foto" title="Siguiente foto"><img src="assets/logo-central-baja.png" alt=""></button></h1></div>
+ <div class="place"><span><b></b> San Pío X · Murcia</span><time id="local-time"></time></div>
+ <div class="mast"><p>Espacio de creación independiente</p>
+ <div class="go"><a href="#archivo">Archivo vivo ↓</a><button hidden id="dt-launch" aria-haspopup="dialog" aria-controls="dt-window"><i class="eyes" aria-hidden="true"><i class="eye"></i><i class="eye"></i></i>Doble toma<b aria-hidden="true">↗</b></button></div></div>
+ <div class="reel"><button aria-label="Anterior">←</button><button aria-label="Siguiente">→</button><output>01 / 05</output><a href="#archivo" aria-live="polite">Pintura por aspersión ↗</a></div></section>
+    <dialog id="dt-window" aria-label="Doble toma"><div class="dt-toolbar"><strong>◈ &nbsp; Doble toma.exe</strong><button aria-label="Cerrar" autofocus>×</button></div><section class="hero imprenta" id="cruces">
       <div class="hero-copy">
-        <p class="eyebrow"><span class="live-dot" aria-hidden="true"></span> Infraestructura cultural independiente · Murcia</p>
-        <h1>Un lugar donde una práctica puede quedarse el tiempo suficiente.</h1>
-        <p class="hero-intro">La Central Baja es una nave de 605 m² para producir, investigar, ensayar, reunirse y mostrar trabajo contemporáneo. Una lanzadera de artistas y proyectos culturales, formada por un espacio de co-working, una sala polivalente y la galería artística Minimoto.</p>
+        <div class="site-locus"><a href="#doble">Doble toma ↘</a><span>01 / 02</span></div>
+        <p class="eyebrow"><span class="pliego" aria-hidden="true"></span> Infraestructura cultural independiente</p>
+        <h2>Un lugar donde una práctica puede quedarse el tiempo suficiente.</h2>
+        <p class="hero-intro">605 m² de nave industrial en San Pío X, Murcia. Estudios, sala polivalente y MiniMoto Gallery bajo una misma cubierta.</p>
         <div class="hero-links">
-          <a class="action action-primary" href="#ahora">Ver qué está pasando</a>
+          <a class="action action-primary" href="#ahora">Ver actividad</a>
           <a class="action" href="https://mail.google.com/mail/?view=cm&fs=1&to=lacentralbaja@gmail.com&su=Visitar%20%2F%20proponer%20%E2%80%94%20La%20Central%20Baja" target="_blank" rel="noopener noreferrer">Visitar / proponer</a>
         </div>
       </div>
 
-      <div class="hero-mark" aria-label="Símbolo de La Central Baja">
-        <img src="./assets/logo-central-baja.png" alt="Símbolo de La Central Baja" width="790" height="958" />
-        <div class="hero-meta">
-          <span>LCB / 001</span>
-          <span>San Pío X</span>
-          <span id="local-time">--:--</span>
+      <div id="doble" aria-label="Doble toma · Archivo vivo" role="region">
+        <div class="hero-mark">
+          <img src="./assets/logo-central-baja.png" alt="Símbolo de La Central Baja" width="790" height="950" />
         </div>
       </div>
-    </section>
+    </section></dialog>
 
     <div class="ticker" aria-label="Ámbitos de trabajo">
       <div class="ticker-track">

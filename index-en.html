@@ -18,9 +18,10 @@
   <link rel="stylesheet" href="./archive-zoom.css" />
   <link rel="stylesheet" href="./brand-type.css" />
   <link rel="stylesheet" href="./i18n.css" />
-  <script src="./app.js" defer></script>
+  <script src="./app.js?v=2612b" defer></script>
   <script src="./archive-zoom.js" defer></script>
   <link rel="stylesheet" href="/central-ui.css" />
+  <link rel="stylesheet" href="/portada.css?v=2612b">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -45,26 +46,31 @@
   </header>
 
   <main id="main">
-    <section class="hero" id="inicio">
+    <section id="inicio" class="stage">
+ 
+ <canvas aria-hidden="true"></canvas><div class="cover-photo"><img class="scene" src="/uploads/1797956207038-_jRuOJAHfL.webp" alt="Pintura por aspersión · Juan Sánchez" fetchpriority="high"><h1><button type="button" class="photo-next" aria-label="La Central Baja · Next photo" title="Next photo"><img src="assets/logo-central-baja.png" alt=""></button></h1></div>
+ <div class="place"><span><b></b> San Pío X · Murcia</span><time id="local-time"></time></div>
+ <div class="mast"><p>Independent space for artistic practice</p>
+ <div class="go"><a href="#archivo">Living archive ↓</a><button hidden id="dt-launch" aria-haspopup="dialog" aria-controls="dt-window"><i class="eyes" aria-hidden="true"><i class="eye"></i><i class="eye"></i></i>Double exposure<b aria-hidden="true">↗</b></button></div></div>
+ <div class="reel"><button aria-label="Previous">←</button><button aria-label="Next">→</button><output>01 / 05</output><a href="#archivo" aria-live="polite">Pintura por aspersión ↗</a></div></section>
+    <dialog id="dt-window" aria-label="Double exposure"><div class="dt-toolbar"><strong>◈ &nbsp; Double exposure.exe</strong><button aria-label="Close" autofocus>×</button></div><section class="hero imprenta" id="cruces">
       <div class="hero-copy">
-        <p class="eyebrow"><span class="live-dot" aria-hidden="true"></span> Independent cultural infrastructure · Murcia</p>
-        <h1>A place where a practice can remain long enough.</h1>
-        <p class="hero-intro">La Central Baja is a 605 m² industrial space for producing, researching, rehearsing, meeting and presenting contemporary work without turning every process into an immediate event.</p>
+        <div class="site-locus"><a href="#doble">Double exposure ↘</a><span>01 / 02</span></div>
+        <p class="eyebrow"><span class="pliego" aria-hidden="true"></span> Independent cultural infrastructure</p>
+        <h2>A place where a practice can remain long enough.</h2>
+        <p class="hero-intro">605 m² of industrial space in San Pío X, Murcia. Studios, a project space and MiniMoto Gallery under one roof.</p>
         <div class="hero-links">
-          <a class="action action-primary" href="#ahora">See what is happening</a>
+          <a class="action action-primary" href="#ahora">What’s on</a>
           <a class="action" href="https://mail.google.com/mail/?view=cm&fs=1&to=lacentralbaja@gmail.com&su=Visit%20%2F%20propose%20%E2%80%94%20La%20Central%20Baja" target="_blank" rel="noopener noreferrer">Visit / propose</a>
         </div>
       </div>
 
-      <div class="hero-mark" aria-label="La Central Baja symbol">
-        <img src="./assets/logo-central-baja.png" alt="La Central Baja symbol" width="790" height="958" />
-        <div class="hero-meta">
-          <span>LCB / 001</span>
-          <span>San Pío X</span>
-          <span id="local-time">--:--</span>
+      <div id="doble" aria-label="Double exposure · Living archive" role="region">
+        <div class="hero-mark">
+          <img src="./assets/logo-central-baja.png" alt="La Central Baja symbol" width="790" height="950" />
         </div>
       </div>
-    </section>
+    </section></dialog>
 
     <div class="ticker" aria-label="Fields of practice">
       <div class="ticker-track">

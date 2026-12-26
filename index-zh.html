@@ -18,9 +18,10 @@
   <link rel="stylesheet" href="./archive-zoom.css" />
   <link rel="stylesheet" href="./brand-type.css" />
   <link rel="stylesheet" href="./i18n.css" />
-  <script src="./app.js" defer></script>
+  <script src="./app.js?v=2612b" defer></script>
   <script src="./archive-zoom.js" defer></script>
   <link rel="stylesheet" href="/central-ui.css" />
+  <link rel="stylesheet" href="/portada.css?v=2612b">
 </head>
 <body>
   <a class="skip-link" href="#main">跳至主要内容</a>
@@ -45,26 +46,31 @@
   </header>
 
   <main id="main">
-    <section class="hero" id="inicio">
+    <section id="inicio" class="stage">
+ 
+ <canvas aria-hidden="true"></canvas><div class="cover-photo"><img class="scene" src="/uploads/1797956207038-_jRuOJAHfL.webp" alt="Pintura por aspersión · Juan Sánchez" fetchpriority="high"><h1><button type="button" class="photo-next" aria-label="La Central Baja · 下一张照片" title="下一张照片"><img src="assets/logo-central-baja.png" alt=""></button></h1></div>
+ <div class="place"><span><b></b> San Pío X · Murcia</span><time id="local-time"></time></div>
+ <div class="mast"><p>独立艺术创作空间</p>
+ <div class="go"><a href="#archivo">活态档案 ↓</a><button hidden id="dt-launch" aria-haspopup="dialog" aria-controls="dt-window"><i class="eyes" aria-hidden="true"><i class="eye"></i><i class="eye"></i></i>双重曝光<b aria-hidden="true">↗</b></button></div></div>
+ <div class="reel"><button aria-label="上一张">←</button><button aria-label="下一张">→</button><output>01 / 05</output><a href="#archivo" aria-live="polite">Pintura por aspersión ↗</a></div></section>
+    <dialog id="dt-window" aria-label="双重曝光"><div class="dt-toolbar"><strong>◈ &nbsp; 双重曝光.exe</strong><button aria-label="关闭" autofocus>×</button></div><section class="hero imprenta" id="cruces">
       <div class="hero-copy">
-        <p class="eyebrow"><span class="live-dot" aria-hidden="true"></span> 独立文化基础设施 · 穆尔西亚</p>
-        <h1>让一种实践得以停留足够久的地方。</h1>
-        <p class="hero-intro">La Central Baja 是一座 605 平方米的工业空间，用于创作、研究、排练、会面与呈现当代工作，而不必把每一个过程立刻转化为事件。</p>
+        <div class="site-locus"><a href="#doble">双重曝光 ↘</a><span>01 / 02</span></div>
+        <p class="eyebrow"><span class="pliego" aria-hidden="true"></span> 独立文化基础设施</p>
+        <h2>让一种实践得以停留足够久的地方。</h2>
+        <p class="hero-intro">穆尔西亚圣皮奥十世区，605 平方米的工业厂房。工作室、多功能厅与 MiniMoto Gallery 共处同一屋檐下。</p>
         <div class="hero-links">
           <a class="action action-primary" href="#ahora">查看正在发生的事</a>
           <a class="action" href="https://mail.google.com/mail/?view=cm&fs=1&to=lacentralbaja@gmail.com&su=%E5%8F%82%E8%A7%82%20%2F%20%E6%8F%90%E6%A1%88%20%E2%80%94%20La%20Central%20Baja" target="_blank" rel="noopener noreferrer">参观 / 提案</a>
         </div>
       </div>
 
-      <div class="hero-mark" aria-label="La Central Baja 标志">
-        <img src="./assets/logo-central-baja.png" alt="La Central Baja 标志" width="790" height="958" />
-        <div class="hero-meta">
-          <span>LCB / 001</span>
-          <span>San Pío X</span>
-          <span id="local-time">--:--</span>
+      <div id="doble" aria-label="双重曝光 · 活态档案" role="region">
+        <div class="hero-mark">
+          <img src="./assets/logo-central-baja.png" alt="La Central Baja 标志" width="790" height="950" />
         </div>
       </div>
-    </section>
+    </section></dialog>
 
     <div class="ticker" aria-label="工作领域">
       <div class="ticker-track">

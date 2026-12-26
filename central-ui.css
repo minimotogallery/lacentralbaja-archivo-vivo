@@ -1,0 +1,70 @@
+/* La Central Baja · Archivo, formularios y gestión */
+:root{--lcb:#ff5100;--type:Montserrat,"Helvetica Neue",Arial,sans-serif;--code:"IBM Plex Mono",monospace}
+#archivo,.admin-page,.lcb-mail,.lcb-studies{
+ --paper:#fff;--bg:#fff;--ink:#101010;--line:#ccc;--muted:#505050;--orange:var(--lcb);--blue:#101010;
+ --admin-bg:#fff;--admin-paper:#fff;--admin-ink:#101010;--admin-line:#ccc;--admin-blue:#101010;--admin-orange:var(--lcb);
+ --acid:var(--lcb);--violet:#111;--coral:#ff7536;
+ background:white;color:#101010;font-family:var(--type)
+}
+:is(#archivo,.admin-page,.lcb-mail,.lcb-studies) ::selection{background:var(--lcb);color:black}
+:is(#archivo,.admin-page,.lcb-mail,.lcb-studies) :focus-visible{outline:2px solid currentColor;outline-offset:3px;box-shadow:0 0 0 3px var(--lcb)}
+:is(#archivo,.admin-page,.lcb-mail,.lcb-studies) :is(input,textarea,select){accent-color:#111;font:inherit;font-size:16px;border-radius:0}
+:is(#archivo,.admin-page,.lcb-mail) :is(input:not([type=checkbox],[type=radio]),textarea,select){
+ background:white;color:#111;border:1px solid #888;padding:13px;min-width:0;max-width:100%
+}
+:is(#archivo,.admin-page,.lcb-mail,.lcb-studies) :is(input,textarea,select):focus{border-color:var(--lcb);box-shadow:inset 0 -3px var(--lcb)}
+:is(.admin-page,.lcb-mail,.lcb-studies) header.site-header,.lcb-mail>header{background:white;color:black;border-bottom:1px solid #ccc}
+.admin-page .brand-name,.admin-page .brand-place,#archivo .section-index,.lcb-mail label[for=email],.admin-page .section-code{
+ font:500 12px/1.35 var(--code);letter-spacing:.08em;text-transform:uppercase
+}
+.admin-page .brand-name{font:600 13px var(--type);letter-spacing:.17em}
+.admin-page .brand-place{color:black}
+.admin-page .admin-intro h1,.lcb-mail h1,#archivo .archive-head h2{
+ font:600 clamp(38px,5vw,84px)/1.01 var(--type);letter-spacing:-.055em;overflow-wrap:anywhere;text-wrap:balance
+}
+.admin-page .admin-intro h1{margin-top:0}
+.admin-page .admin-intro h1:before,.lcb-mail h1:before,#archivo .archive-head h2:before{
+ content:"";display:inline-block;width:.48em;height:.48em;border-radius:50%;background:var(--lcb);margin-right:.22em;vertical-align:.09em
+}
+.admin-page .admin-tabs{counter-reset:tab;flex-wrap:wrap;border:0;border-bottom:1px solid black;gap:2px}
+.admin-page .admin-tab{counter-increment:tab;flex:1 1 auto;padding:12px 14px;font-size:12px;border:0}
+.admin-page .admin-tab:before{content:counter(tab,decimal-leading-zero) " / ";font-size:10px}
+.admin-page .admin-tab[aria-selected=true],.admin-page .admin-status-filters button[aria-pressed=true],
+#archivo .filter-button[aria-pressed=true],.admin-page .button-solid,.lcb-mail button,.lcb-studies .submit-button,#archivo .form-actions .action-primary{
+ background:var(--lcb);color:black;border-color:var(--lcb);border-radius:0
+}
+.admin-page .admin-key-panel,.admin-page .admin-artist-form{border:1px solid #aaa;border-left:4px solid var(--lcb);padding:clamp(14px,2vw,30px)}
+.admin-page .admin-card-grid{background:#ccc;border-color:#ccc}
+.admin-page .admin-item-card{overflow-wrap:anywhere}
+.admin-page .admin-item-card:focus-within,.admin-page .admin-item-card:hover{box-shadow:inset 0 3px var(--lcb)}
+.admin-page .admin-status-filters,.admin-page .newsletter-admin-tools,.admin-page .form-actions{display:flex;gap:8px;flex-wrap:wrap}
+.admin-page .admin-status-filters button,#archivo .filter-button{font:500 11px/1.3 var(--code);min-height:36px;padding:8px 12px}
+.admin-page .button,.lcb-mail button,.lcb-studies .button,#archivo .action{min-height:44px;font:600 14px/1.35 var(--type);border-radius:0}
+.admin-page .admin-tab:hover,.admin-page .button:hover:not(:disabled),.lcb-mail button:hover:not(:disabled),#archivo .filter-button:hover,#archivo .contribute .action:hover{background:#111;color:white;border-color:#111}
+#archivo .archive-tools{gap:20px}
+#archivo .archive-entry-compact:is(:hover,:focus-within){box-shadow:inset 4px 0 var(--lcb)}
+#archivo .archive-entry-compact:not(.is-minimoto,.is-polyvalent):is(:hover,:focus-within){background:#fff5ee}
+#archivo .archive-expand:hover{color:white;background:#101010}
+#archivo .contribute summary{font:600 clamp(16px,2vw,26px)/1.25 var(--type);letter-spacing:-.025em;align-items:center;gap:16px}
+#archivo .contribute summary span{background:var(--lcb);color:black;border-radius:50%;flex:none;display:grid;place-items:center;width:42px;height:42px;font-size:26px}
+.lcb-mail main{margin:clamp(40px,9vh,112px) auto;max-width:850px}
+.lcb-mail h1{font-size:clamp(40px,6vw,78px)}
+.lcb-mail form{border-top:1px solid;padding-top:24px}
+.lcb-mail details{border-top:1px solid #ccc;padding:20px 0}
+.lcb-mail summary{cursor:pointer}
+.lcb-studies .field :is(input,textarea,select){color:white;border-color:#999}
+.lcb-studies .consent input{accent-color:var(--lcb)}
+.lcb-studies footer{border-top:1px solid #111}
+.lcb-studies .button-dark:hover,.lcb-studies .button-light:hover{background:var(--lcb);color:black}
+@media(max-width:680px){
+ .admin-page .admin-tab{flex:1 1 46%;font-size:10px;padding:10px 4px}
+ .admin-page .brand-name{font-size:10px;letter-spacing:.08em}
+ .admin-page .admin-back{font-size:11px;padding:8px}
+ .lcb-mail .emailrow{flex-direction:column}
+ .lcb-mail>header{gap:12px;padding:16px}
+ .lcb-mail .logo{max-width:55vw}
+ #archivo .archive-tools{display:grid;grid-template-columns:minmax(0,1fr)}
+}
+
+:is(.admin-page,.lcb-mail,.lcb-studies,#archivo) [hidden]{display:none!important}
+.admin-page .admin-key-form label{min-width:0}

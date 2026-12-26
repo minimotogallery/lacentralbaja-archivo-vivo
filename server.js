@@ -32,6 +32,7 @@ fs.mkdirSync(DATA_DIR, { recursive: true });
 fs.mkdirSync(UPLOADS_DIR, { recursive: true });
 
 const dbPath = path.join(DATA_DIR, 'db.sqlite');
+const firstInstall = !fs.existsSync(dbPath);
 const db = new Database(dbPath);
 db.pragma('journal_mode = WAL');
 
@@ -80,7 +81,7 @@ try {
   const sharedUpload = 'juan-sanchez-cristina-luna.jpeg';
   const sharedTarget = path.join(UPLOADS_DIR, sharedUpload);
 
-  if (fs.existsSync(sharedSource)) {
+  if (firstInstall && fs.existsSync(sharedSource)) {
     const sourceBytes = fs.readFileSync(sharedSource);
     const targetBytes = fs.existsSync(sharedTarget) ? fs.readFileSync(sharedTarget) : null;
     if (!targetBytes || !sourceBytes.equals(targetBytes)) {
